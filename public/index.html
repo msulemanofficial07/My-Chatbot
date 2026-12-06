@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#111315">
+  <meta name="description" content="A private personal AI companion for thoughtful conversations.">
+  <title>Personal AI Companion</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#chatScroll">Skip to conversation</a>
+  <div id="loginScreen" class="login-screen hidden">
+    <main class="login-card" aria-labelledby="loginTitle">
+      <div class="brand-mark large" aria-hidden="true">✳</div>
+      <p class="eyebrow">YOUR PRIVATE SPACE</p>
+      <h1 id="loginTitle">Welcome back.</h1>
+      <p class="muted login-copy">Enter your app password to open your saved chats and personal assistant.</p>
+      <form id="loginForm" class="login-form">
+        <label for="loginPassword">Your app password</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" aria-describedby="loginError" required>
+        <button class="primary-button full-button" type="submit">Unlock your space <span>→</span></button>
+        <p id="loginError" class="form-error" role="alert"></p>
+      </form>
+      <p class="privacy-caption"><span class="tiny-lock">⌑</span> Local app · Your chats are stored on this computer</p>
+    </main>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar" aria-label="Application navigation">
+      <div class="sidebar-top">
+        <button id="homeButton" class="brand" type="button" aria-label="Personal AI home">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span>Personal AI</span>
+        </button>
+        <button id="closeSidebar" class="icon-button mobile-only" aria-label="Close menu">×</button>
+      </div>
+
+      <button id="newChatButton" class="new-chat-button"><span class="plus-icon">＋</span> New conversation</button>
+
+      <div class="sidebar-section-heading">
+        <span>YOUR ASSISTANT</span>
+      </div>
+      <button id="memoryButton" class="nav-button">
+        <span class="nav-icon">◈</span>
+        <span>Personal memory</span>
+        <span id="memoryCount" class="count-pill">0</span>
+      </button>
+      <button id="settingsButton" class="nav-button">
+        <span class="nav-icon">⚙</span>
+        <span>Settings</span>
+      </button>
+
+      <div class="history-heading" id="conversationHistoryHeading">
+        <span>YOUR CONVERSATIONS</span>
+      </div>
+      <nav id="conversationList" class="conversation-list" aria-labelledby="conversationHistoryHeading"></nav>
+
+      <div class="sidebar-bottom">
+        <div class="privacy-note">
+          <span class="privacy-icon">⌑</span>
+          <div>
+            <strong>Your private space</strong>
+            <p>Chats are stored locally on this device.</p>
+          </div>
+        </div>
+        <div class="sidebar-actions">
+          <button id="themeButton" class="quiet-button"><span aria-hidden="true">◐</span><span id="themeLabel">Appearance</span></button>
+          <button id="logoutButton" class="quiet-button"><span>↪</span> Lock app</button>
+        </div>
+      </div>
+    </aside>
+    <button id="sidebarOverlay" class="sidebar-overlay" type="button" aria-label="Close navigation" tabindex="-1"></button>
+
+    <main class="main-panel" id="mainContent">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebar" class="icon-button mobile-only" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+          <span class="topbar-title">Personal AI <span id="assistantStatusDot" class="online-dot" aria-hidden="true"></span><span id="assistantStatusText" class="assistant-status">Checking AI setup…</span></span>
+        </div>
+        <div class="topbar-right">
+          <span id="modelLabel" class="model-label" aria-label="Configured AI model">AI model</span>
+          <button id="topMemoryButton" class="memory-shortcut" type="button" title="Review saved personal memories">
+            <span aria-hidden="true">◈</span> Memories
+          </button>
+        </div>
+      </header>
+
+      <section id="chatScroll" class="chat-scroll">
+        <div id="welcomeScreen" class="welcome-screen">
+          <div class="welcome-orbit"><span>✳</span></div>
+          <p class="eyebrow">A SPACE TO THINK OUT LOUD</p>
+          <h1>What’s on your mind?</h1>
+          <p class="welcome-subtitle">Ask a question, explore an idea, or talk something through.<br>Your assistant can help with everyday life, learning, work, and goals.</p>
+          <p class="starter-label">Choose a place to start</p>
+          <div class="prompt-grid" aria-label="Conversation starters">
+            <button class="prompt-card" data-prompt="I want to talk through something that has been on my mind.">
+              <span class="prompt-symbol">☁</span>
+              <strong>Something on my mind</strong>
+              <small>Talk through a personal thought</small>
+            </button>
+            <button class="prompt-card" data-prompt="Help me understand a topic clearly and accurately.">
+              <span class="prompt-symbol">⌕</span>
+              <strong>Learn something</strong>
+              <small>Explore a question or new idea</small>
+            </button>
+            <button class="prompt-card" data-prompt="Help me think clearly about my goals and next steps.">
+              <span class="prompt-symbol">↗</span>
+              <strong>Plan my next step</strong>
+              <small>Work through a goal or decision</small>
+            </button>
+            <button class="prompt-card" data-prompt="I would like to have a relaxed, everyday conversation.">
+              <span class="prompt-symbol">✧</span>
+              <strong>Just have a chat</strong>
+              <small>Start a relaxed conversation</small>
+            </button>
+          </div>
+          <p class="welcome-footnote">No need to have the perfect question. Start wherever you are.</p>
+        </div>
+        <div id="messageList" class="message-list" aria-live="polite"></div>
+      </section>
+
+      <footer class="composer-area">
+        <form id="chatForm" class="composer">
+          <label class="sr-only" for="messageInput">Your message</label>
+          <textarea id="messageInput" rows="1" maxlength="8000" placeholder="Type a message or question..." aria-label="Write a message" aria-describedby="composerHint"></textarea>
+          <div class="composer-bottom">
+            <span id="composerHint" class="composer-hint"><span class="kbd">Enter</span> to send · <span class="kbd">Shift + Enter</span> for a new line</span>
+            <button id="sendButton" class="send-button" type="submit" aria-label="Send message" disabled>↑</button>
+          </div>
+        </form>
+        <p class="disclaimer">AI can make mistakes. Check important information and decisions.</p>
+      </footer>
+    </main>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <section class="modal-card settings-modal" tabindex="-1">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">PERSONALIZE YOUR APP</p>
+          <h2 id="settingsTitle">Settings</h2>
+        </div>
+        <button id="closeSettingsModal" class="icon-button" aria-label="Close settings">×</button>
+      </div>
+      <div class="settings-list">
+        <div class="settings-row">
+          <div><strong>Appearance</strong><p>Switch between the dark and light color themes.</p></div>
+          <button id="settingsThemeButton" class="secondary-button" type="button">Switch theme</button>
+        </div>
+        <div class="settings-row">
+          <div><strong>AI model</strong><p id="settingsModel">Loading model details…</p></div>
+          <span id="settingsApiStatus" class="status-pill">Checking</span>
+        </div>
+        <div class="settings-row">
+          <div><strong>Your data</strong><p>Chats and memories stay in a local database on this computer. The database file is not encrypted.</p></div>
+        </div>
+        <div class="settings-row">
+          <div><strong>AI connection</strong><p>Model access and API credentials are configured in the project’s local <code>.env</code> file. Never share that file.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="memoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="memoryTitle">
+    <section class="modal-card memory-modal" tabindex="-1">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">YOUR CHOICE, YOUR CONTEXT</p>
+          <h2 id="memoryTitle">Saved personal memories</h2>
+        </div>
+        <button id="closeMemoryModal" class="icon-button" aria-label="Close memory panel">×</button>
+      </div>
+      <p class="modal-description">These details may be used to personalize future replies. Add, review, or delete them whenever you like.</p>
+      <form id="memoryForm" class="memory-form">
+        <label for="memoryInput">What should your assistant remember?</label>
+        <textarea id="memoryInput" maxlength="240" rows="2" placeholder="For example: I prefer practical, step-by-step explanations." aria-describedby="memoryError"></textarea>
+        <div class="memory-form-row">
+          <div class="memory-category-field">
+            <label for="memoryCategory">Memory type</label>
+            <select id="memoryCategory">
+              <option value="preference">Preference</option>
+              <option value="background">Background</option>
+              <option value="goal">Goal</option>
+              <option value="project">Project</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <button class="primary-button" type="submit">Save memory</button>
+        </div>
+        <p id="memoryError" class="form-error" role="alert"></p>
+      </form>
+      <div class="memory-list-heading"><strong>What’s saved</strong><span id="memoryListCount">0 items</span></div>
+      <div id="memoryList" class="memory-list"></div>
+      <div class="memory-note"><span aria-hidden="true">ⓘ</span><p>Automatic memory is selective and avoids common sensitive information. Still, review saved items and delete anything you don’t want kept. Your local database is not encrypted.</p></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript>This application requires JavaScript for chat and login functionality.</noscript>
+</body>
+</html>
