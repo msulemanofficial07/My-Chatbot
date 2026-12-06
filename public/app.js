@@ -3,8 +3,11 @@ const $ = (selector) => document.querySelector(selector);
 const loginScreen = $('#loginScreen');
 const appShell = $('#appShell');
 const loginForm = $('#loginForm');
+const registerForm = $('#registerForm');
+const loginUsername = $('#loginUsername');
 const loginPassword = $('#loginPassword');
 const loginError = $('#loginError');
+const registerError = $('#registerError');
 const conversationList = $('#conversationList');
 const messageList = $('#messageList');
 const welcomeScreen = $('#welcomeScreen');
@@ -25,6 +28,8 @@ let cachedConversations = [];
 let memoryReturnFocus = null;
 let settingsReturnFocus = null;
 let currentViewRevision = 0;
+let authMode = 'login';
+let apiKeyConfigured = false;
 
 async function api(url, options = {}) {
   const response = await fetch(url, {
@@ -55,7 +60,7 @@ function showToast(message) {
 function showLogin() {
   appShell.classList.add('hidden');
   loginScreen.classList.remove('hidden');
-  loginPassword.focus();
+  (authMode === 'login' ? loginUsername : $('#registerUsername')).focus();
 }
 
 function showApp() {
@@ -373,16 +378,42 @@ function closeSidebarOnMobile() {
   }
 }
 
-// Login
+function setAuthMode(mode) {
+  authMode = mode;
+  const registering = mode === 'register';
+  loginForm.classList.toggle('hidden', registering);
+  registerForm.classList.toggle('hidden', !registering);
+  $('#loginTitle').textContent = registering ? 'Create your account.' : 'Welcome back.';
+  $('.login-copy').textContent = registering
+    ? 'Choose a username and password. Your chats will be private to your account.'
+    : 'Sign in to open your private conversations.';
+  $('#authModeToggle').textContent = registering ? 'Already have an account? Sign in' : 'New here? Create an account';
+  loginError.textContent = '';
+  registerError.textContent = '';
+  loginPassword.value = '';
+  $('#registerPassword').value = '';
+  $('#registerPasswordConfirm').value = '';
+  if (!loginScreen.classList.contains('hidden')) {
+    (registering ? $('#registerUsername') : loginUsername).focus();
+  }
+}
+
+$('#authModeToggle').addEventListener('click', () => {
+  setAuthMode(authMode === 'login' ? 'register' : 'login');
+});
+
 loginForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   loginError.textContent = '';
   const submitButton = loginForm.querySelector('button[type="submit"]');
   submitButton.disabled = true;
   submitButton.setAttribute('aria-busy', 'true');
-  submitButton.firstChild.textContent = 'Unlocking ';
+  submitButton.firstChild.textContent = 'Signing in ';
   try {
-    await api('/api/login', { method: 'POST', body: JSON.stringify({ password: loginPassword.value }) });
+    await api('/api/login', {
+      method: 'POST',
+      body: JSON.stringify({ username: loginUsername.value, password: loginPassword.value })
+    });
     loginPassword.value = '';
     await enterApp();
   } catch (error) {
@@ -391,23 +422,51 @@ loginForm.addEventListener('submit', async (event) => {
   } finally {
     submitButton.disabled = false;
     submitButton.removeAttribute('aria-busy');
-    submitButton.firstChild.textContent = 'Unlock your space ';
+    submitButton.firstChild.textContent = 'Sign in ';
+  }
+});
+
+registerForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  registerError.textContent = '';
+  const password = $('#registerPassword').value;
+  if (password !== $('#registerPasswordConfirm').value) {
+    registerError.textContent = 'The passwords do not match.';
+    return;
+  }
+  const submitButton = registerForm.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  submitButton.setAttribute('aria-busy', 'true');
+  submitButton.firstChild.textContent = 'Creating account ';
+  try {
+    await api('/api/register', {
+      method: 'POST',
+      body: JSON.stringify({ username: $('#registerUsername').value, password })
+    });
+    registerForm.reset();
+    await enterApp();
+  } catch (error) {
+    registerError.textContent = error.message;
+  } finally {
+    submitButton.disabled = false;
+    submitButton.removeAttribute('aria-busy');
+    submitButton.firstChild.textContent = 'Create account ';
   }
 });
 
 async function enterApp() {
   try {
     const me = await api('/api/me');
+    apiKeyConfigured = me.apiConfigured === true;
+    $('#accountLabel').textContent = me.username;
+    $('#accountUsername').textContent = me.username;
     $('#modelLabel').textContent = `Model: ${me.model || 'AI assistant'}`;
     $('#settingsModel').textContent = me.model || 'AI assistant';
-    $('#assistantStatusText').textContent = me.apiConfigured ? 'AI key configured' : 'AI setup needed';
-    $('#assistantStatusDot').classList.toggle('needs-setup', !me.apiConfigured);
-    const apiStatus = $('#settingsApiStatus');
-    apiStatus.textContent = me.apiConfigured ? 'API configured' : 'API missing';
-    apiStatus.classList.toggle('configured', me.apiConfigured);
+    updateApiKeyStatus(apiKeyConfigured);
     memoryCount.textContent = String(me.memoryCount || 0);
     await refreshConversations();
     showApp();
+    if (!apiKeyConfigured) showToast('Add your OpenAI API key in Settings before chatting.');
   } catch (error) {
     if (error.status === 401) showLogin();
     else {
@@ -415,6 +474,18 @@ async function enterApp() {
       showToast(error.message);
     }
   }
+}
+
+function updateApiKeyStatus(configured) {
+  apiKeyConfigured = configured;
+  const status = $('#settingsApiStatus');
+  status.textContent = configured ? 'Key saved' : 'Key needed';
+  status.classList.toggle('configured', configured);
+  $('#apiKeyStatus').textContent = configured ? 'Saved securely' : 'Not set';
+  $('#apiKeyStatus').classList.toggle('configured', configured);
+  $('#removeApiKeyButton').disabled = !configured;
+  $('#assistantStatusText').textContent = configured ? 'Your API key is ready' : 'Add your API key';
+  $('#assistantStatusDot').classList.toggle('needs-setup', !configured);
 }
 
 // Chat controls
@@ -466,16 +537,68 @@ $('#homeButton').addEventListener('click', () => {
   closeSidebarOnMobile();
   messageInput.focus();
 });
-$('#settingsButton').addEventListener('click', () => {
+function openSettingsModal() {
   settingsReturnFocus = document.activeElement;
   settingsModal.classList.remove('hidden');
   settingsModal.querySelector('.modal-card').focus();
-});
+}
+$('#settingsButton').addEventListener('click', openSettingsModal);
 $('#closeSettingsModal').addEventListener('click', closeSettingsModal);
 settingsModal.addEventListener('click', (event) => {
   if (event.target === settingsModal) closeSettingsModal();
 });
 $('#settingsThemeButton').addEventListener('click', toggleTheme);
+$('#apiKeyForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const input = $('#apiKeyInput');
+  const errorBox = $('#apiKeyError');
+  errorBox.textContent = '';
+  try {
+    const data = await api('/api/account/api-key', {
+      method: 'PUT',
+      body: JSON.stringify({ apiKey: input.value })
+    });
+    input.value = '';
+    updateApiKeyStatus(data.configured === true);
+    showToast('Your API key was saved securely.');
+  } catch (error) {
+    errorBox.textContent = error.message;
+  }
+});
+$('#removeApiKeyButton').addEventListener('click', async () => {
+  if (!apiKeyConfigured || !window.confirm('Remove your saved OpenAI API key? Chat will stop working until you add another.')) return;
+  $('#apiKeyError').textContent = '';
+  try {
+    const data = await api('/api/account/api-key', { method: 'DELETE' });
+    updateApiKeyStatus(data.configured === true);
+    showToast('Your saved API key was removed.');
+  } catch (error) {
+    $('#apiKeyError').textContent = error.message;
+  }
+});
+$('#deleteAccountForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const passwordInput = $('#deleteAccountPassword');
+  const errorBox = $('#deleteAccountError');
+  errorBox.textContent = '';
+  if (!window.confirm('Permanently delete your account, chats, memories, and saved API key? This cannot be undone.')) return;
+  try {
+    await api('/api/account', {
+      method: 'DELETE',
+      body: JSON.stringify({ password: passwordInput.value })
+    });
+    settingsModal.classList.add('hidden');
+    $('#loginForm').reset();
+    $('#registerForm').reset();
+    passwordInput.value = '';
+    setAuthMode('login');
+    showLogin();
+    showToast('Your account and its data were deleted.');
+  } catch (error) {
+    errorBox.textContent = error.message;
+    passwordInput.select();
+  }
+});
 $('#memoryForm').addEventListener('submit', async (event) => {
   event.preventDefault();
   const input = $('#memoryInput');
@@ -502,6 +625,9 @@ $('#logoutButton').addEventListener('click', async () => {
   try {
     await api('/api/logout', { method: 'POST', body: '{}' });
     currentConversationId = null;
+    loginForm.reset();
+    registerForm.reset();
+    setAuthMode('login');
     showLogin();
   } catch (error) {
     showToast(`Could not lock the app. ${error.message}`);

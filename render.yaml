@@ -17,9 +17,7 @@ services:
         value: /var/data
       - key: OPENAI_MODEL
         value: gpt-6.2-astra
-      - key: OPENAI_API_KEY
-        sync: false
-      - key: APP_PASSWORD
-        sync: false
       - key: SESSION_SECRET
+        generateValue: true
+      - key: USER_KEY_ENCRYPTION_SECRET
         generateValue: true

@@ -2,12 +2,12 @@
   "name": "personal-ai-companion",
   "version": "1.0.0",
   "private": true,
-  "description": "A private, local-first personal AI chat app with saved conversations and long-term memory.",
+  "description": "A multi-user personal AI chat app with account-isolated conversations and memories.",
   "type": "module",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "check": "node --check server.js && node --check src/database.js && node --check src/session-store.js && node --check src/ai.js && node --check src/memory.js && node --check public/app.js",
+    "check": "node --check server.js && node --check src/database.js && node --check src/session-store.js && node --check src/security.js && node --check src/ai.js && node --check src/memory.js && node --check public/app.js",
     "test": "node --test"
   },
   "engines": {

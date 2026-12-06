@@ -1,13 +1,8 @@
 import OpenAI from 'openai';
 
-let client;
-
-function getClient() {
-  if (!process.env.OPENAI_API_KEY) {
-    throw new Error('The OpenAI API key is missing. Add OPENAI_API_KEY to your .env file, then restart the app.');
-  }
-  if (!client) client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-  return client;
+function getClient(apiKey) {
+  if (!apiKey) throw new Error('Add your OpenAI API key in Settings before chatting.');
+  return new OpenAI({ apiKey });
 }
 
 export const assistantInstructions = `You are a personal AI companion: thoughtful, approachable, candid, and respectful.
@@ -29,12 +24,12 @@ MEMORY AND PRIVACY
 
 Your goal is to make each conversation useful, authentic, thoughtful, and comfortable without sacrificing honesty.`;
 
-export async function generateReply({ messages, memories }) {
+export async function generateReply({ messages, memories, apiKey }) {
   const memoryContext = memories.length
     ? `\n\nRELEVANT SAVED MEMORY (use selectively; it may be incomplete or outdated):\n${memories.map((item) => `- ${item.content}`).join('\n')}`
     : '\n\nNo saved long-term memories are available yet.';
 
-  const response = await getClient().responses.create({
+  const response = await getClient(apiKey).responses.create({
     model: process.env.OPENAI_MODEL || 'gpt-6.2-astra',
     instructions: assistantInstructions + memoryContext,
     input: messages.map((message) => ({ role: message.role, content: message.content })),
@@ -47,8 +42,8 @@ export async function generateReply({ messages, memories }) {
   return text;
 }
 
-export async function extractMemoryCandidates(userMessage) {
-  const response = await getClient().responses.create({
+export async function extractMemoryCandidates(userMessage, apiKey) {
+  const response = await getClient(apiKey).responses.create({
     model: process.env.OPENAI_MODEL || 'gpt-6.2-astra',
     instructions: `Extract only durable, useful facts that the user explicitly stated about themselves. Return a JSON object with this exact shape: {"memories":[{"content":"short standalone fact","category":"background|goal|preference|project|other"}]}. Return an empty memories array if nothing should be saved. Save at most 2 items. Do not infer facts. Do not save temporary feelings, one-off events, sensitive personal information (including health, religion, political affiliation, ethnicity, sexuality, criminal history, or exact location), financial account details, passwords, or secrets. Prefer stable learning/career goals, non-sensitive background, communication preferences, and ongoing projects. Keep each item concise and written in third person or neutral wording.`,
     input: `User message:\n${userMessage}`,

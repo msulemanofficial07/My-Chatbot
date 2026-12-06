@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111715">
-  <meta name="description" content="Open your local Personal AI Companion chat app.">
-  <title>Open Personal AI Companion</title>
+  <meta name="description" content="Deploy the public Personal AI Companion app for phones and browsers.">
+  <title>Deploy Personal AI Companion</title>
   <style>
     :root {
       color-scheme: dark;
@@ -89,7 +89,7 @@
     }
     .button.primary { border-color: #9acbb3; background: #9acbb3; color: #14251c; }
     .button:hover { filter: brightness(1.08); }
-    .local-setup { margin-top: 28px; padding-top: 22px; border-top: 1px solid rgba(220, 240, 228, .1); }
+    .deploy-setup { margin-top: 28px; padding-top: 22px; border-top: 1px solid rgba(220, 240, 228, .1); }
     footer { margin-top: 26px; color: #7f8e86; font-size: 11px; line-height: 1.6; }
     @media (max-width: 430px) {
       .actions { flex-direction: column; }
@@ -101,21 +101,23 @@
   <main>
     <div class="mark" aria-hidden="true">✳</div>
     <p class="eyebrow">YOUR PERSONAL AI</p>
-    <h1>Your chat app is on this computer.</h1>
-    <p class="intro">Open your private chat app in Chrome. Your conversations stay on this computer.</p>
+    <h1>Make your chat app available everywhere.</h1>
+    <p class="intro">GitHub Pages cannot run the chat server. Deploy the backend once to get the HTTPS link that works on phones and computers.</p>
+    <div class="notice"><strong>Do not share this GitHub Pages URL as the chat app.</strong> The live chat will have a separate HTTPS address from Render.</div>
     <div class="actions">
-      <a class="button primary" href="http://127.0.0.1:3000/">Open my chat app <span aria-hidden="true">→</span></a>
+      <a class="button primary" href="https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fmsulemanofficial07%2FMy-Chatbot" target="_blank" rel="noopener noreferrer">Deploy public app <span aria-hidden="true">→</span></a>
     </div>
-    <section class="local-setup" aria-labelledby="localTitle">
-      <h2 id="localTitle">If the app does not open</h2>
+    <section class="deploy-setup" aria-labelledby="deployTitle">
+      <h2 id="deployTitle">Finish setup</h2>
       <ol>
-        <li>Start the app by double-clicking <code>run-windows.bat</code> in the project folder.</li>
-        <li>Return here and click <strong>Open my chat app</strong> again.</li>
-        <li>Sign in with the app password you set during setup.</li>
+        <li>Push the latest repository changes to GitHub using GitHub Desktop.</li>
+        <li>In Render, sign in, create a Blueprint, and select this repository.</li>
+        <li>Review the paid service and persistent-disk cost before confirming deployment.</li>
+        <li>When Render gives you the HTTPS app URL, share that URL with users.</li>
       </ol>
-      <div class="notice">This GitHub page is only a launcher. GitHub Pages cannot run the private server; the chat app works on this computer while its local server is running.</div>
+      <div class="notice">Each person creates their own account and adds their own OpenAI API key. OpenAI bills each user for their API usage. Their chats are separate from other accounts.</div>
     </section>
-    <footer>Your API key stays in the local server environment. Never share your <code>.env</code> file.</footer>
+    <footer>This is a small public beta, not a high-traffic service. Do not put API keys or passwords in GitHub.</footer>
   </main>
 </body>
 </html>

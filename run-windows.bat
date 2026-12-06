@@ -10,24 +10,8 @@ if not exist .env (
   copy .env.example .env >nul
   echo.
   echo A new .env file has been created.
-  echo Add your OpenAI API key, app password, and session secret.
+  echo Set SESSION_SECRET and USER_KEY_ENCRYPTION_SECRET in .env.
   echo Then run this file again.
-  start notepad .env
-  pause
-  exit /b 1
-)
-
-findstr /C:"replace_with_your_openai_api_key" .env >nul
-if not errorlevel 1 (
-  echo Your .env file still contains the example API key placeholder.
-  echo Edit .env, save your real settings, and run this file again.
-  start notepad .env
-  pause
-  exit /b 1
-)
-findstr /C:"replace_with_a_long_private_password" .env >nul
-if not errorlevel 1 (
-  echo Set APP_PASSWORD in .env before starting the app.
   start notepad .env
   pause
   exit /b 1
@@ -36,6 +20,14 @@ if not errorlevel 1 (
 findstr /C:"replace_with_a_long_random_secret" .env >nul
 if not errorlevel 1 (
   echo Set SESSION_SECRET in .env before starting the app.
+  start notepad .env
+  pause
+  exit /b 1
+)
+
+findstr /C:"replace_with_a_different_long_random_secret" .env >nul
+if not errorlevel 1 (
+  echo Set USER_KEY_ENCRYPTION_SECRET in .env before starting the app.
   start notepad .env
   pause
   exit /b 1

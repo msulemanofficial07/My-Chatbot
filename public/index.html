@@ -14,16 +14,29 @@
   <div id="loginScreen" class="login-screen hidden">
     <main class="login-card" aria-labelledby="loginTitle">
       <div class="brand-mark large" aria-hidden="true">✳</div>
-      <p class="eyebrow">YOUR PRIVATE SPACE</p>
-      <h1 id="loginTitle">Welcome back.</h1>
-      <p class="muted login-copy">Enter your app password to open your saved chats and personal assistant.</p>
+      <p class="eyebrow">PERSONAL AI</p>
+      <h1 id="loginTitle">Your space, your account.</h1>
+      <p class="muted login-copy">Sign in or create an account. Each account has its own private chats.</p>
       <form id="loginForm" class="login-form">
-        <label for="loginPassword">Your app password</label>
-        <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" aria-describedby="loginError" required>
-        <button class="primary-button full-button" type="submit">Unlock your space <span>→</span></button>
+        <label for="loginUsername">Username</label>
+        <input id="loginUsername" name="username" type="text" autocomplete="username" minlength="3" maxlength="32" placeholder="Your username" required>
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+        <button class="primary-button full-button" type="submit">Sign in <span>→</span></button>
         <p id="loginError" class="form-error" role="alert"></p>
       </form>
-      <p class="privacy-caption"><span class="tiny-lock">⌑</span> Local app · Your chats are stored on this computer</p>
+      <form id="registerForm" class="login-form hidden">
+        <label for="registerUsername">Choose a username</label>
+        <input id="registerUsername" name="username" type="text" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}" placeholder="3–32 letters, numbers, . _ -" required>
+        <label for="registerPassword">Create a password</label>
+        <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="At least 12 characters" required>
+        <label for="registerPasswordConfirm">Confirm password</label>
+        <input id="registerPasswordConfirm" name="passwordConfirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="Enter it again" required>
+        <button class="primary-button full-button" type="submit">Create account <span>→</span></button>
+        <p id="registerError" class="form-error" role="alert"></p>
+      </form>
+      <button id="authModeToggle" class="auth-mode-toggle" type="button">New here? Create an account</button>
+      <p class="privacy-caption"><span class="tiny-lock">⌑</span> Your chats are private to your account. Keep your password safe; recovery is not available yet.</p>
     </main>
   </div>
 
@@ -61,8 +74,8 @@
         <div class="privacy-note">
           <span class="privacy-icon">⌑</span>
           <div>
-            <strong>Your private space</strong>
-            <p>Chats are stored locally on this device.</p>
+            <strong id="accountLabel">Your account</strong>
+            <p>Private account · <span id="accountUsername"></span></p>
           </div>
         </div>
         <div class="sidebar-actions">
@@ -154,10 +167,35 @@
           <span id="settingsApiStatus" class="status-pill">Checking</span>
         </div>
         <div class="settings-row">
-          <div><strong>Your data</strong><p>Chats and memories stay in a local database on this computer. The database file is not encrypted.</p></div>
+          <div><strong>Your data</strong><p>Your chats and memories are private to your account. Chat content is stored on the app server and is not encrypted by the app at rest.</p></div>
         </div>
-        <div class="settings-row">
-          <div><strong>AI connection</strong><p>Model access and API credentials are configured in the project’s local <code>.env</code> file. Never share that file.</p></div>
+        <div class="settings-row key-settings-row">
+          <div>
+            <strong>Your OpenAI API key</strong>
+            <p>Each user pays OpenAI for their own API usage. Your key is encrypted on the server and never sent back to this page.</p>
+            <form id="apiKeyForm" class="api-key-form">
+              <label for="apiKeyInput">Paste your API key</label>
+              <input id="apiKeyInput" type="password" autocomplete="off" maxlength="500" placeholder="sk-…" aria-describedby="apiKeyError">
+              <div class="api-key-actions">
+                <button class="primary-button" type="submit">Save key</button>
+                <button id="removeApiKeyButton" class="secondary-button" type="button">Remove key</button>
+                <span id="apiKeyStatus" class="status-pill">Not set</span>
+              </div>
+              <p id="apiKeyError" class="form-error" role="alert"></p>
+            </form>
+          </div>
+        </div>
+        <div class="settings-row danger-settings-row">
+          <div>
+            <strong>Delete account</strong>
+            <p>Permanently delete your account, chats, memories, and saved API key. This cannot be undone.</p>
+            <form id="deleteAccountForm" class="delete-account-form">
+              <label for="deleteAccountPassword">Confirm with your password</label>
+              <input id="deleteAccountPassword" type="password" autocomplete="current-password" required>
+              <button class="danger-button" type="submit">Delete my account</button>
+              <p id="deleteAccountError" class="form-error" role="alert"></p>
+            </form>
+          </div>
         </div>
       </div>
     </section>
@@ -193,7 +231,7 @@
       </form>
       <div class="memory-list-heading"><strong>What’s saved</strong><span id="memoryListCount">0 items</span></div>
       <div id="memoryList" class="memory-list"></div>
-      <div class="memory-note"><span aria-hidden="true">ⓘ</span><p>Automatic memory is selective and avoids common sensitive information. Still, review saved items and delete anything you don’t want kept. Your local database is not encrypted.</p></div>
+      <div class="memory-note"><span aria-hidden="true">ⓘ</span><p>Automatic memory is selective and avoids common sensitive information. Review or delete saved items any time. Chat content is stored on the app server and is not encrypted by the app at rest.</p></div>
     </section>
   </div>
 

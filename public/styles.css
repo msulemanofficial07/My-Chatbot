@@ -147,8 +147,16 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 .send-button:not(:disabled):hover { background: var(--accent-strong); transform: translateY(-1px); }
 .disclaimer { max-width: 790px; margin: 9px auto 0; color: #606a70; text-align: center; font-size: 9px; }
 
-.login-screen { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: radial-gradient(ellipse at 50% 35%, rgba(54,91,76,.19), transparent 45%), #111315; }
-.login-card { width: min(100%, 390px); padding: 38px 36px 28px; border: 1px solid var(--border); border-radius: 21px; background: rgba(25,29,32,.94); box-shadow: var(--shadow); text-align: center; }
+.login-screen {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: start center;
+  overflow-y: auto; padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at 50% 35%, rgba(54,91,76,.19), transparent 45%), #111315;
+}
+.login-card {
+  width: min(100%, 390px); margin-block: auto; padding: 38px 36px 28px;
+  border: 1px solid var(--border); border-radius: 21px; background: rgba(25,29,32,.94);
+  box-shadow: var(--shadow); text-align: center;
+}
 .login-card h1 { margin: 0; font-size: 29px; font-weight: 580; letter-spacing: -.045em; }
 .login-copy { margin: 10px 0 27px; font-size: 12px; }
 .login-form { text-align: left; }
@@ -161,6 +169,11 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 .full-button { width: 100%; display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
 .full-button span { font-size: 16px; line-height: 10px; }
 .form-error { min-height: 15px; margin: 9px 0 0; color: var(--danger); font-size: 10px; }
+.auth-mode-toggle {
+  margin-top: 12px; padding: 8px; border: 0; background: transparent; color: var(--accent);
+  font-size: 11px; font-weight: 650;
+}
+.auth-mode-toggle:hover { color: var(--accent-strong); }
 .privacy-caption { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 25px 0 0; color: #778287; font-size: 9px; }
 .tiny-lock { color: var(--accent); font-size: 14px; }
 
@@ -200,6 +213,24 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 .settings-row strong { display: block; color: #dce2e0; font-size: 11px; }
 .settings-row p { margin: 5px 0 0; color: #87928f; font-size: 10px; line-height: 1.55; }
 .settings-row code { color: var(--accent); }
+.key-settings-row, .danger-settings-row { align-items: flex-start; }
+.key-settings-row > div, .danger-settings-row > div { width: 100%; min-width: 0; }
+.api-key-form, .delete-account-form { margin-top: 13px; }
+.api-key-form label, .delete-account-form label {
+  display: block; margin-bottom: 7px; color: #aab3b4; font-size: 10px; font-weight: 650;
+}
+.api-key-form input, .delete-account-form input {
+  width: 100%; min-height: 42px; border: 1px solid var(--border); border-radius: 8px;
+  background: #131719; color: var(--text); padding: 10px 12px; font-size: 12px;
+}
+.api-key-form input:focus, .delete-account-form input:focus { outline: 2px solid rgba(140,199,180,.45); }
+.api-key-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 9px; }
+.api-key-actions .status-pill { margin-left: auto; }
+.danger-button {
+  margin-top: 9px; min-height: 40px; border: 1px solid rgba(229,143,143,.28); border-radius: 8px;
+  background: rgba(229,143,143,.1); color: var(--danger); padding: 8px 11px; font-size: 10px; font-weight: 700;
+}
+.danger-button:hover { background: rgba(229,143,143,.17); }
 .secondary-button { flex: 0 0 auto; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-2); color: var(--text); padding: 9px 11px; font-size: 10px; }
 .status-pill { flex: 0 0 auto; border-radius: 20px; background: rgba(229,143,143,.11); color: var(--danger); padding: 6px 9px; font-size: 9px; }
 .status-pill.configured { background: rgba(140,199,180,.11); color: var(--accent); }
@@ -538,6 +569,10 @@ body.light-theme .memory-category {
   color: #315d4c;
 }
 body.light-theme .memory-note { background: #eef5f0; }
+body.light-theme .api-key-form input,
+body.light-theme .delete-account-form input { background: #f7f9f7; }
+body.light-theme .api-key-form label,
+body.light-theme .delete-account-form label { color: #435248; }
 body.light-theme .conversation-item.active { background: #dfe8e3; }
 body.light-theme .conversation-item.active .conversation-select { color: #24342b; }
 body.light-theme .delete-chat-button { color: #526057; }
@@ -813,6 +848,9 @@ body.light-theme .memory-note { background: #eef5f0; }
   .prompt-card { min-height: 86px; }
   .prompt-card small { max-width: 190px; }
   .memory-shortcut { font-size: 11px; }
+  .login-card { padding: 30px 22px 24px; }
+  .login-card h1 { font-size: 26px; }
+  .login-copy { font-size: 11px; line-height: 1.55; }
 }
 
 @media (max-height: 700px) {
