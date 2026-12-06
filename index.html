@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111715">
-  <meta name="description" content="Run Personal AI Companion privately on your computer.">
-  <title>Personal AI Companion · Local app</title>
+  <meta name="description" content="Open your local Personal AI Companion chat app.">
+  <title>Open Personal AI Companion</title>
   <style>
     :root {
       color-scheme: dark;
@@ -89,12 +89,7 @@
     }
     .button.primary { border-color: #9acbb3; background: #9acbb3; color: #14251c; }
     .button:hover { filter: brightness(1.08); }
-    .online-setup { margin-top: 30px; padding-top: 25px; border-top: 1px solid rgba(220, 240, 228, .1); }
-    .online-setup .eyebrow { margin-bottom: 8px; }
-    .online-setup h2 { margin-top: 0; }
-    .online-setup > p:not(.eyebrow) { color: #aab7b0; font-size: 13px; line-height: 1.7; }
-    .online-setup ol { padding-left: 21px; }
-    .online-setup .notice { margin-top: 16px; }
+    .local-setup { margin-top: 28px; padding-top: 22px; border-top: 1px solid rgba(220, 240, 228, .1); }
     footer { margin-top: 26px; color: #7f8e86; font-size: 11px; line-height: 1.6; }
     @media (max-width: 430px) {
       .actions { flex-direction: column; }
@@ -106,38 +101,21 @@
   <main>
     <div class="mark" aria-hidden="true">✳</div>
     <p class="eyebrow">YOUR PERSONAL AI</p>
-    <h1>This GitHub link isn’t the chat app.</h1>
-    <p class="intro">GitHub Pages only hosts this information page. To chat from Chrome like a normal web app, the Node server must also be running online.</p>
-    <div class="notice"><strong>Use the Render button below to create your actual chat app.</strong> After deployment, Render gives you a different HTTPS link. Open that link to sign in and chat.</div>
-    <section class="online-setup" aria-labelledby="onlineTitle">
-      <p class="eyebrow">ONLINE APP · RECOMMENDED FOR ANY DEVICE</p>
-      <h2 id="onlineTitle">Create the live chat app</h2>
-      <p>First make sure this updated repository, including <code>render.yaml</code>, is published to GitHub. Then:</p>
+    <h1>Your chat app is on this computer.</h1>
+    <p class="intro">Open your private chat app in Chrome. Your conversations stay on this computer.</p>
+    <div class="actions">
+      <a class="button primary" href="http://127.0.0.1:3000/">Open my chat app <span aria-hidden="true">→</span></a>
+    </div>
+    <section class="local-setup" aria-labelledby="localTitle">
+      <h2 id="localTitle">If the app does not open</h2>
       <ol>
-        <li>Click <strong>Deploy to Render</strong> and sign in or create your Render account.</li>
-        <li>Connect this GitHub repository. Set <code>OPENAI_API_KEY</code> and a unique <code>APP_PASSWORD</code> of at least 16 characters. Render generates <code>SESSION_SECRET</code>.</li>
-        <li>Review the paid service and persistent-disk cost, then confirm deployment.</li>
-        <li>When Render says the service is live, open its <code>onrender.com</code> HTTPS URL—not this <code>github.io</code> page.</li>
+        <li>Start the app by double-clicking <code>run-windows.bat</code> in the project folder.</li>
+        <li>Return here and click <strong>Open my chat app</strong> again.</li>
+        <li>Sign in with the app password you set during setup.</li>
       </ol>
-      <div class="notice">This is a paid Render setup and a single-owner app. Keep the app password private. Local and online conversations are stored separately and do not sync.</div>
-      <div class="actions">
-        <a class="button primary" href="https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fmsulemanofficial07%2FMy-Chatbot" target="_blank" rel="noopener noreferrer">Deploy to Render</a>
-        <a class="button" href="https://dashboard.render.com/" target="_blank" rel="noopener noreferrer">Open Render dashboard</a>
-      </div>
+      <div class="notice">This GitHub page is only a launcher. GitHub Pages cannot run the private server; the chat app works on this computer while its local server is running.</div>
     </section>
-    <section class="online-setup" aria-labelledby="localTitle">
-      <p class="eyebrow">LOCAL APP · THIS WINDOWS PC ONLY</p>
-      <h2 id="localTitle">Or run it locally in Chrome</h2>
-      <ol>
-        <li><a href="https://github.com/msulemanofficial07/My-Chatbot/archive/refs/heads/main.zip">Download and extract the project ZIP</a>. Install Node.js 20.11 or newer if needed.</li>
-        <li>Double-click <code>run-windows.bat</code>. If Notepad opens <code>.env</code>, set the API key, app password, and session secret, save, then run it again.</li>
-        <li>Use <code>http://127.0.0.1:3000</code>.</li>
-      </ol>
-      <div class="actions">
-        <a class="button" href="http://127.0.0.1:3000">Open local app (after startup)</a>
-      </div>
-    </section>
-    <footer>Your API key stays in the server environment. Chat requests go to OpenAI; conversations are stored on your computer or the Render disk. Never share your <code>.env</code> file.</footer>
+    <footer>Your API key stays in the local server environment. Never share your <code>.env</code> file.</footer>
   </main>
 </body>
 </html>
