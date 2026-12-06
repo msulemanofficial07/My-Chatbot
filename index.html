@@ -103,17 +103,18 @@
     <h1>Run your assistant on this computer.</h1>
     <p class="intro">This is a local-first app. GitHub Pages can show a website, but it cannot run the private server and database your chats need.</p>
     <div class="notice"><strong>Why this page looks different:</strong> you opened the GitHub Pages link. The actual chat app is served by the local server on your computer.</div>
-    <h2>Start the app on Windows</h2>
+    <h2>Set it up on Windows</h2>
     <ol>
-      <li>Download or open the project folder on your computer.</li>
-      <li>Double-click <code>run-windows.bat</code> and follow the setup prompts.</li>
-      <li>Open <code>http://127.0.0.1:3000</code> in Chrome.</li>
+      <li>Download the project ZIP and extract it. Install Node.js 20.11 or newer if it is not already installed.</li>
+      <li>Open the extracted folder and double-click <code>run-windows.bat</code>.</li>
+      <li>If Notepad opens <code>.env</code>, add your OpenAI API key, choose an app password, and set a random session secret. Save the file, close Notepad, then run <code>run-windows.bat</code> again.</li>
+      <li>The app opens in Chrome. If it does not, visit <code>http://127.0.0.1:3000</code>.</li>
     </ol>
     <div class="actions">
-      <a class="button primary" href="http://127.0.0.1:3000">Open local app</a>
-      <a class="button" href="https://github.com/msulemanofficial07/My-Chatbot#readme">Setup instructions</a>
+      <a class="button primary" href="https://github.com/msulemanofficial07/My-Chatbot/archive/refs/heads/main.zip">Download project ZIP</a>
+      <a class="button" href="http://127.0.0.1:3000">Open local app (after startup)</a>
     </div>
-    <footer>Your conversations and memories stay in a database on your computer. Keep the app local; this project is not configured for public hosting.</footer>
+    <footer>Your API key is stored in <code>.env</code> on your computer. Chat requests are sent to OpenAI for replies, and conversations are saved locally. Never share your <code>.env</code> file.</footer>
   </main>
 </body>
 </html>
