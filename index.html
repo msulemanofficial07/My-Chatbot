@@ -105,37 +105,39 @@
 <body>
   <main>
     <div class="mark" aria-hidden="true">✳</div>
-    <p class="eyebrow">YOUR PRIVATE SPACE</p>
-    <h1>Run your assistant on this computer.</h1>
-    <p class="intro">This is a local-first app. GitHub Pages can show a website, but it cannot run the private server and database your chats need.</p>
-    <div class="notice"><strong>Why this page looks different:</strong> you opened the GitHub Pages link. The actual chat app is served by the local server on your computer.</div>
-    <h2>Set it up on Windows</h2>
-    <ol>
-      <li>Download the project ZIP and extract it. Install Node.js 20.11 or newer if it is not already installed.</li>
-      <li>Open the extracted folder and double-click <code>run-windows.bat</code>.</li>
-      <li>If Notepad opens <code>.env</code>, add your OpenAI API key, choose an app password, and set a random session secret. Save the file, close Notepad, then run <code>run-windows.bat</code> again.</li>
-      <li>The app opens in Chrome. If it does not, visit <code>http://127.0.0.1:3000</code>.</li>
-    </ol>
-    <div class="actions">
-      <a class="button primary" href="https://github.com/msulemanofficial07/My-Chatbot/archive/refs/heads/main.zip">Download project ZIP</a>
-      <a class="button" href="http://127.0.0.1:3000">Open local app (after startup)</a>
-    </div>
+    <p class="eyebrow">YOUR PERSONAL AI</p>
+    <h1>This GitHub link isn’t the chat app.</h1>
+    <p class="intro">GitHub Pages only hosts this information page. To chat from Chrome like a normal web app, the Node server must also be running online.</p>
+    <div class="notice"><strong>Use the Render button below to create your actual chat app.</strong> After deployment, Render gives you a different HTTPS link. Open that link to sign in and chat.</div>
     <section class="online-setup" aria-labelledby="onlineTitle">
-      <p class="eyebrow">OPTIONAL · ACCESS IT ONLINE</p>
-      <h2 id="onlineTitle">Deploy on Render</h2>
-      <p>For a private HTTPS link that works from Chrome on different devices, deploy the server too. GitHub Pages alone cannot run the chat backend.</p>
+      <p class="eyebrow">ONLINE APP · RECOMMENDED FOR ANY DEVICE</p>
+      <h2 id="onlineTitle">Create the live chat app</h2>
+      <p>First make sure this updated repository, including <code>render.yaml</code>, is published to GitHub. Then:</p>
       <ol>
-        <li>Push this project, including <code>render.yaml</code>, to your GitHub repository.</li>
-        <li>In Render, choose <strong>New → Blueprint</strong> and select the repository.</li>
-        <li>Set your OpenAI API key and a unique app password (16+ characters). Render creates the session secret.</li>
-        <li>After deployment, use the HTTPS URL Render gives you. Local and online chats are stored separately.</li>
+        <li>Click <strong>Deploy to Render</strong> and sign in or create your Render account.</li>
+        <li>Connect this GitHub repository. Set <code>OPENAI_API_KEY</code> and a unique <code>APP_PASSWORD</code> of at least 16 characters. Render generates <code>SESSION_SECRET</code>.</li>
+        <li>Review the paid service and persistent-disk cost, then confirm deployment.</li>
+        <li>When Render says the service is live, open its <code>onrender.com</code> HTTPS URL—not this <code>github.io</code> page.</li>
       </ol>
-      <div class="notice">The Render setup uses a paid 0.5 CPU / 512 MB service and persistent disk. Check Render's current price before confirming. The online database is separate from your local chats. This is a single-owner app: keep its URL and password private.</div>
+      <div class="notice">This is a paid Render setup and a single-owner app. Keep the app password private. Local and online conversations are stored separately and do not sync.</div>
       <div class="actions">
+        <a class="button primary" href="https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fmsulemanofficial07%2FMy-Chatbot" target="_blank" rel="noopener noreferrer">Deploy to Render</a>
         <a class="button" href="https://dashboard.render.com/" target="_blank" rel="noopener noreferrer">Open Render dashboard</a>
       </div>
     </section>
-    <footer>Your API key stays in the server environment. Chat requests go to OpenAI; conversations are saved on your computer or Render disk. Never share your <code>.env</code> file.</footer>
+    <section class="online-setup" aria-labelledby="localTitle">
+      <p class="eyebrow">LOCAL APP · THIS WINDOWS PC ONLY</p>
+      <h2 id="localTitle">Or run it locally in Chrome</h2>
+      <ol>
+        <li><a href="https://github.com/msulemanofficial07/My-Chatbot/archive/refs/heads/main.zip">Download and extract the project ZIP</a>. Install Node.js 20.11 or newer if needed.</li>
+        <li>Double-click <code>run-windows.bat</code>. If Notepad opens <code>.env</code>, set the API key, app password, and session secret, save, then run it again.</li>
+        <li>Use <code>http://127.0.0.1:3000</code>.</li>
+      </ol>
+      <div class="actions">
+        <a class="button" href="http://127.0.0.1:3000">Open local app (after startup)</a>
+      </div>
+    </section>
+    <footer>Your API key stays in the server environment. Chat requests go to OpenAI; conversations are stored on your computer or the Render disk. Never share your <code>.env</code> file.</footer>
   </main>
 </body>
 </html>
