@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const dataDirectory = path.resolve(here, '../data');
+const dataDirectory = path.resolve(process.env.DATA_DIR || path.join(here, '../data'));
 const databasePath = path.join(dataDirectory, 'personal-ai.sqlite');
 
 fs.mkdirSync(dataDirectory, { recursive: true });

@@ -89,6 +89,12 @@
     }
     .button.primary { border-color: #9acbb3; background: #9acbb3; color: #14251c; }
     .button:hover { filter: brightness(1.08); }
+    .online-setup { margin-top: 30px; padding-top: 25px; border-top: 1px solid rgba(220, 240, 228, .1); }
+    .online-setup .eyebrow { margin-bottom: 8px; }
+    .online-setup h2 { margin-top: 0; }
+    .online-setup > p:not(.eyebrow) { color: #aab7b0; font-size: 13px; line-height: 1.7; }
+    .online-setup ol { padding-left: 21px; }
+    .online-setup .notice { margin-top: 16px; }
     footer { margin-top: 26px; color: #7f8e86; font-size: 11px; line-height: 1.6; }
     @media (max-width: 430px) {
       .actions { flex-direction: column; }
@@ -114,7 +120,22 @@
       <a class="button primary" href="https://github.com/msulemanofficial07/My-Chatbot/archive/refs/heads/main.zip">Download project ZIP</a>
       <a class="button" href="http://127.0.0.1:3000">Open local app (after startup)</a>
     </div>
-    <footer>Your API key is stored in <code>.env</code> on your computer. Chat requests are sent to OpenAI for replies, and conversations are saved locally. Never share your <code>.env</code> file.</footer>
+    <section class="online-setup" aria-labelledby="onlineTitle">
+      <p class="eyebrow">OPTIONAL · ACCESS IT ONLINE</p>
+      <h2 id="onlineTitle">Deploy on Render</h2>
+      <p>For a private HTTPS link that works from Chrome on different devices, deploy the server too. GitHub Pages alone cannot run the chat backend.</p>
+      <ol>
+        <li>Push this project, including <code>render.yaml</code>, to your GitHub repository.</li>
+        <li>In Render, choose <strong>New → Blueprint</strong> and select the repository.</li>
+        <li>Set your OpenAI API key and a unique app password (16+ characters). Render creates the session secret.</li>
+        <li>After deployment, use the HTTPS URL Render gives you. Local and online chats are stored separately.</li>
+      </ol>
+      <div class="notice">The Render setup uses a paid 0.5 CPU / 512 MB service and persistent disk. Check Render's current price before confirming. The online database is separate from your local chats. This is a single-owner app: keep its URL and password private.</div>
+      <div class="actions">
+        <a class="button" href="https://dashboard.render.com/" target="_blank" rel="noopener noreferrer">Open Render dashboard</a>
+      </div>
+    </section>
+    <footer>Your API key stays in the server environment. Chat requests go to OpenAI; conversations are saved on your computer or Render disk. Never share your <code>.env</code> file.</footer>
   </main>
 </body>
 </html>

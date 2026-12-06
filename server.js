@@ -6,6 +6,7 @@ import express from 'express';
 import session from 'express-session';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
+import { SQLiteSessionStore } from './src/session-store.js';
 import {
   createConversation,
   listConversations,
@@ -26,26 +27,41 @@ import { learnFromUserMessage } from './src/memory.js';
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
-const HOST = '127.0.0.1'; // Local-only by default: do not expose this app to the public internet.
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const isProduction = process.env.NODE_ENV === 'production';
+const HOST = isProduction ? '0.0.0.0' : '127.0.0.1';
+const dataDirectory = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
 
 if (!process.env.APP_PASSWORD || !process.env.SESSION_SECRET) {
-  console.error('\nConfiguration missing. Copy .env.example to .env and set APP_PASSWORD and SESSION_SECRET.\n');
+  const message = isProduction
+    ? 'Configuration missing. Set APP_PASSWORD and SESSION_SECRET in the deployment environment.'
+    : 'Configuration missing. Copy .env.example to .env and set APP_PASSWORD and SESSION_SECRET.';
+  console.error(`\n${message}\n`);
+  process.exit(1);
+}
+if (isProduction && Buffer.byteLength(process.env.APP_PASSWORD) < 16) {
+  console.error('\nAPP_PASSWORD must be at least 16 characters in production.\n');
+  process.exit(1);
+}
+if (isProduction && Buffer.byteLength(process.env.SESSION_SECRET) < 32) {
+  console.error('\nSESSION_SECRET must be at least 32 bytes in production.\n');
   process.exit(1);
 }
 
 app.disable('x-powered-by');
+if (isProduction) app.set('trust proxy', 1);
 app.use(helmet());
 app.use(express.json({ limit: '32kb' }));
 app.use(session({
   name: 'personal-ai.sid',
   secret: process.env.SESSION_SECRET,
+  store: isProduction ? new SQLiteSessionStore(path.join(dataDirectory, 'personal-ai-sessions.sqlite')) : undefined,
   resave: false,
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
     sameSite: 'lax',
-    secure: false, // The app binds to localhost and is intended for local use.
+    secure: isProduction,
     maxAge: 7 * 24 * 60 * 60 * 1000
   }
 }));
@@ -64,6 +80,10 @@ const loginLimiter = rateLimit({
   message: { error: 'Too many login attempts. Wait 15 minutes and try again.' }
 });
 app.use('/api', generalLimiter);
+
+app.get('/health', (req, res) => {
+  res.json({ ok: true });
+});
 
 function isCorrectPassword(candidate) {
   if (typeof candidate !== 'string') return false;
@@ -103,9 +123,13 @@ app.post('/api/login', loginLimiter, (req, res) => {
 });
 
 app.post('/api/logout', requireAuth, (req, res) => {
-  req.session.destroy(() => {
-    res.clearCookie('personal-ai.sid', { httpOnly: true, sameSite: 'lax' });
-    res.json({ ok: true });
+  req.session.destroy((error) => {
+    if (error) {
+      console.error('Could not destroy login session:', error);
+      return res.status(500).json({ error: 'Could not lock the app. Please try again.' });
+    }
+    res.clearCookie('personal-ai.sid', { httpOnly: true, sameSite: 'lax', secure: isProduction });
+    return res.json({ ok: true });
   });
 });
 
@@ -213,7 +237,7 @@ app.use((req, res) => {
 
 app.listen(PORT, HOST, () => {
   console.log(`\nPersonal AI Companion is running at http://${HOST}:${PORT}`);
-  console.log('Local-only mode is enabled. Keep this app on your own computer.');
+  console.log(isProduction ? 'Production mode is enabled.' : 'Local-only mode is enabled. Keep this app on your own computer.');
   console.log(`OpenAI API key: ${process.env.OPENAI_API_KEY ? 'configured' : 'NOT configured'}`);
   console.log(`Model: ${process.env.OPENAI_MODEL || 'gpt-6.2-astra'}\n`);
 });

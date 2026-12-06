@@ -1,20 +1,22 @@
 # Personal AI Companion
 
-A private, local-first AI chat website with:
+A private AI chat web app that can run locally in Chrome or be deployed as a single-owner app on Render, with:
 
 - A responsive chat interface
 - OpenAI Responses API integration
 - Saved conversations and message history (SQLite)
 - Selective long-term memory for non-sensitive background, goals, preferences, and projects
-- A password-protected local app session
+- A password-protected app session
 - Memory review, manual addition, and deletion
 - Dark and light appearance
 
-## Important: this is a local personal app
+## Privacy and hosting
 
-The server binds to `127.0.0.1`, so it is available only from the computer running it. It is not configured for public hosting or multiple users. Do not change the host to `0.0.0.0` or expose the port to the internet. A public deployment needs proper production authentication, a persistent secure session store, HTTPS, hosting secrets, backups, and additional security review.
+By default, the server binds to `127.0.0.1` and can only be opened on the computer running it. Production mode is configured for Render with HTTPS cookies, a persistent SQLite session store, and a persistent disk for chat data. Do not expose a local development server to the internet.
 
-Your conversations and memories are stored in `data/personal-ai.sqlite` on your computer. **This initial version does not encrypt that database file at rest.** The app password locks the website interface; it does not encrypt the SQLite file against someone who can access your computer or its files. Protect your Windows account and device, and do not use this first version for highly sensitive records. Requests are sent to the OpenAI API to generate replies. The app sets `store: false` on Responses API requests and does not use the ChatGPT website's conversation history. Review OpenAI's API data controls and policies before sharing sensitive information.
+This is a **single-owner app**, not a multi-user service. On Render, anyone who knows the app URL can reach the sign-in page; anyone who knows the app password can access all conversations and memories. Use a unique password of at least 16 characters, do not share it, and do not use the app for highly sensitive records. The SQLite file is not encrypted by the app; protect your local computer and back up the file privately. Render states that its persistent disks are encrypted at rest.
+
+The API key is stored in the server's environment, never in browser code. Chat requests are sent to the OpenAI API to generate replies. Requests set `store: false` and do not use the ChatGPT website's conversation history. Review OpenAI's API data controls and policies before sharing sensitive information.
 
 The OpenAI API is billed separately from a ChatGPT subscription. You may need to enable API billing or add API credits in the API Platform before requests work.
 
@@ -67,9 +69,11 @@ If `gpt-6.2-astra` is not available to your API project, change `OPENAI_MODEL` t
 
 **Never share your `.env` file or publish it to GitHub.** The `.gitignore` file excludes it from Git.
 
-## 3. Run the website
+## 3. Run locally in Chrome
 
-In the project terminal:
+On Windows, double-click `run-windows.bat`. It installs dependencies if needed and opens the app in Chrome. If it creates or opens `.env`, add your API key, app password, and session secret, save the file, then run `run-windows.bat` again.
+
+Or, from the project folder, start the server:
 
 ```bash
 npm start
@@ -89,15 +93,30 @@ For development with automatic server restarts:
 npm run dev
 ```
 
-## 4. How memory works
+Local data is stored in `data/personal-ai.sqlite`. Local app sessions use an in-memory session store and will need a new sign-in after the server restarts.
 
-- Chat messages and conversation lists are saved locally in SQLite.
+## 4. Deploy online with Render
+
+The repository includes `render.yaml` for a Render Blueprint deployment. GitHub Pages cannot run the server or database; use Render for the online app URL.
+
+1. Push the project to a GitHub repository.
+2. In Render, choose **New → Blueprint** and connect that repository. Render reads `render.yaml` and creates the web service and its persistent disk.
+3. Set `OPENAI_API_KEY` and a unique `APP_PASSWORD` of at least 16 characters in Render's environment settings. Render generates `SESSION_SECRET` for you; never copy your local `.env` file to Render or GitHub.
+4. Deploy the service and open the HTTPS URL Render gives you. Sign in with the `APP_PASSWORD` you configured.
+
+The Blueprint uses a paid 0.5 CPU / 512 MB web service and a 1 GB persistent disk so chats and sessions survive redeployments. Render may charge for these resources; check current pricing before creating the service. Online conversations are stored on Render's disk, separately from your local database, and are not synced between the two.
+
+To change the online app, push the updated project to GitHub and let Render redeploy it. Keep the Render URL and app password private.
+
+## 5. How memory works
+
+- Chat messages and conversation lists are saved in SQLite on the app's computer or hosting server.
 - The assistant receives recent messages from the current chat plus saved memories that may be relevant.
 - The app selectively asks the model to identify durable, non-sensitive information explicitly stated by you. It skips common sensitive categories and temporary feelings.
 - You can inspect, manually add, and delete saved memories through **Personal memory**.
 - Automatic extraction is a convenience, not a perfect memory system. Review saved items and remove anything inaccurate or unwanted.
 
-## 5. Back up or reset your data
+## 6. Back up or reset local data
 
 Stop the server before copying the database. Your chat history and memories are stored in:
 
@@ -107,7 +126,9 @@ data/personal-ai.sqlite
 
 Back up this file somewhere private. To reset all chats and memories, stop the server and delete `data/personal-ai.sqlite` (also delete its `-wal` and `-shm` files if present). The app will create a fresh database on the next start.
 
-## 6. Troubleshooting
+For the online app, back up the persistent disk from Render before deleting or replacing the service. Local and online databases are separate.
+
+## 7. Troubleshooting
 
 **The page says the app is not configured**
 
@@ -135,6 +156,12 @@ Back up this file somewhere private. To reset all chats and memories, stop the s
 - Change `PORT=3000` to another free port, such as `PORT=3001`, in `.env`.
 - Restart and open `http://127.0.0.1:3001`.
 
+Run the focused automated tests with:
+
+```bash
+npm test
+```
+
 ## Project structure
 
 ```text
@@ -148,10 +175,14 @@ personal-ai-companion/
 ├── src/
 │   ├── ai.js
 │   ├── database.js
-│   └── memory.js
+│   ├── memory.js
+│   └── session-store.js
+├── test/
+│   └── session-store.test.js
 ├── .env.example
 ├── .gitignore
 ├── package.json
+├── render.yaml
 ├── README.md
 └── server.js
 ```
