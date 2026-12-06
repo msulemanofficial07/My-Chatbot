@@ -2,160 +2,118 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111315">
-  <meta name="description" content="A private personal AI companion for thoughtful conversations.">
-  <title>Personal AI Companion</title>
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111715">
+  <meta name="description" content="Run Personal AI Companion privately on your computer.">
+  <title>Personal AI Companion · Local app</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #111715;
+      color: #edf2ef;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px 18px;
+      background: radial-gradient(ellipse at 50% 0, rgba(107, 165, 139, .16), transparent 50%), #111715;
+    }
+    main {
+      width: min(100%, 590px);
+      padding: clamp(26px, 6vw, 48px);
+      border: 1px solid rgba(220, 240, 228, .11);
+      border-radius: 24px;
+      background: rgba(25, 33, 29, .94);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, .32);
+    }
+    .mark {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 28px;
+      border-radius: 15px;
+      background: #9acbb3;
+      color: #14251c;
+      font-size: 30px;
+    }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #9acbb3;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .14em;
+    }
+    h1 { margin: 0; font-size: clamp(30px, 6vw, 42px); letter-spacing: -.045em; }
+    .intro { margin: 14px 0 26px; color: #aab7b0; font-size: 15px; line-height: 1.7; }
+    .notice {
+      padding: 16px 18px;
+      border: 1px solid rgba(224, 185, 122, .22);
+      border-radius: 13px;
+      background: rgba(224, 185, 122, .07);
+      color: #e4d8c3;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .notice strong { color: #f0dfc3; }
+    h2 { margin: 28px 0 13px; font-size: 15px; }
+    ol { margin: 0; padding-left: 22px; color: #b7c1bc; font-size: 13px; line-height: 1.9; }
+    code {
+      padding: 3px 6px;
+      border: 1px solid rgba(220, 240, 228, .1);
+      border-radius: 5px;
+      background: #111715;
+      color: #b9ddc9;
+      font-size: .92em;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 15px;
+      border: 1px solid rgba(220, 240, 228, .14);
+      border-radius: 9px;
+      color: #e8efeb;
+      font-size: 13px;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .button.primary { border-color: #9acbb3; background: #9acbb3; color: #14251c; }
+    .button:hover { filter: brightness(1.08); }
+    footer { margin-top: 26px; color: #7f8e86; font-size: 11px; line-height: 1.6; }
+    @media (max-width: 430px) {
+      .actions { flex-direction: column; }
+      .button { width: 100%; }
+    }
+  </style>
 </head>
 <body>
-  <div id="loginScreen" class="login-screen hidden">
-    <div class="login-card">
-      <div class="brand-mark large">✳</div>
-      <p class="eyebrow">YOUR PRIVATE SPACE</p>
-      <h1>Welcome back.</h1>
-      <p class="muted login-copy">Sign in to continue your conversations.</p>
-      <form id="loginForm" class="login-form">
-        <label for="loginPassword">Your app password</label>
-        <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-        <button class="primary-button full-button" type="submit">Unlock your space <span>→</span></button>
-        <p id="loginError" class="form-error" role="alert"></p>
-      </form>
-      <p class="privacy-caption"><span class="tiny-lock">⌑</span> Local app · Your chats are stored on this computer</p>
+  <main>
+    <div class="mark" aria-hidden="true">✳</div>
+    <p class="eyebrow">YOUR PRIVATE SPACE</p>
+    <h1>Run your assistant on this computer.</h1>
+    <p class="intro">This is a local-first app. GitHub Pages can show a website, but it cannot run the private server and database your chats need.</p>
+    <div class="notice"><strong>Why this page looks different:</strong> you opened the GitHub Pages link. The actual chat app is served by the local server on your computer.</div>
+    <h2>Start the app on Windows</h2>
+    <ol>
+      <li>Download or open the project folder on your computer.</li>
+      <li>Double-click <code>run-windows.bat</code> and follow the setup prompts.</li>
+      <li>Open <code>http://127.0.0.1:3000</code> in Chrome.</li>
+    </ol>
+    <div class="actions">
+      <a class="button primary" href="http://127.0.0.1:3000">Open local app</a>
+      <a class="button" href="https://github.com/msulemanofficial07/My-Chatbot#readme">Setup instructions</a>
     </div>
-  </div>
-
-  <div id="appShell" class="app-shell hidden">
-    <aside id="sidebar" class="sidebar">
-      <div class="sidebar-top">
-        <a class="brand" href="#" aria-label="Personal AI home">
-          <span class="brand-mark">✳</span>
-          <span>Personal AI</span>
-        </a>
-        <button id="closeSidebar" class="icon-button mobile-only" aria-label="Close menu">×</button>
-      </div>
-
-      <button id="newChatButton" class="new-chat-button"><span class="plus-icon">＋</span> New conversation</button>
-
-      <div class="sidebar-section-heading">
-        <span>YOUR SPACE</span>
-      </div>
-      <button id="memoryButton" class="nav-button">
-        <span class="nav-icon">◈</span>
-        <span>Personal memory</span>
-        <span id="memoryCount" class="count-pill">0</span>
-      </button>
-
-      <div class="history-heading">
-        <span>RECENT CONVERSATIONS</span>
-      </div>
-      <div id="conversationList" class="conversation-list"></div>
-
-      <div class="sidebar-bottom">
-        <div class="privacy-note">
-          <span class="privacy-icon">⌑</span>
-          <div>
-            <strong>Your private space</strong>
-            <p>Chats are stored locally on this device.</p>
-          </div>
-        </div>
-        <div class="sidebar-actions">
-          <button id="themeButton" class="quiet-button"><span>◐</span> Appearance</button>
-          <button id="logoutButton" class="quiet-button"><span>↪</span> Lock app</button>
-        </div>
-      </div>
-    </aside>
-
-    <main class="main-panel">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button id="openSidebar" class="icon-button mobile-only" aria-label="Open menu">☰</button>
-          <span class="topbar-title">Personal AI <span class="online-dot"></span></span>
-        </div>
-        <div class="topbar-right">
-          <span id="modelLabel" class="model-label">AI assistant</span>
-          <button id="topMemoryButton" class="icon-button" title="Manage memories" aria-label="Manage memories">◈</button>
-        </div>
-      </header>
-
-      <section id="chatScroll" class="chat-scroll">
-        <div id="welcomeScreen" class="welcome-screen">
-          <div class="welcome-orbit"><span>✳</span></div>
-          <p class="eyebrow">A SPACE TO THINK OUT LOUD</p>
-          <h1>What’s on your mind?</h1>
-          <p class="welcome-subtitle">A thoughtful conversation can start with anything.<br>Ask a question, share an idea, or talk through your day.</p>
-          <div class="prompt-grid">
-            <button class="prompt-card" data-prompt="I want to talk through something that has been on my mind.">
-              <span class="prompt-symbol">☁</span>
-              <strong>Something on my mind</strong>
-              <small>Talk through a personal thought</small>
-            </button>
-            <button class="prompt-card" data-prompt="Help me understand a topic clearly and accurately.">
-              <span class="prompt-symbol">⌕</span>
-              <strong>Learn something</strong>
-              <small>Explore a question or new idea</small>
-            </button>
-            <button class="prompt-card" data-prompt="Help me think clearly about my goals and next steps.">
-              <span class="prompt-symbol">↗</span>
-              <strong>Plan my next step</strong>
-              <small>Work through a goal or decision</small>
-            </button>
-            <button class="prompt-card" data-prompt="I would like to have a relaxed, everyday conversation.">
-              <span class="prompt-symbol">✧</span>
-              <strong>Just have a chat</strong>
-              <small>Start a relaxed conversation</small>
-            </button>
-          </div>
-          <p class="welcome-footnote">No need to have the perfect question. Start wherever you are.</p>
-        </div>
-        <div id="messageList" class="message-list" aria-live="polite"></div>
-      </section>
-
-      <footer class="composer-area">
-        <form id="chatForm" class="composer">
-          <textarea id="messageInput" rows="1" maxlength="8000" placeholder="Message your personal AI..." aria-label="Write a message"></textarea>
-          <div class="composer-bottom">
-            <span class="composer-hint"><span class="kbd">Enter</span> to send · <span class="kbd">Shift + Enter</span> for a new line</span>
-            <button id="sendButton" class="send-button" type="submit" aria-label="Send message" disabled>↑</button>
-          </div>
-        </form>
-        <p class="disclaimer">AI can make mistakes. Check important information and decisions.</p>
-      </footer>
-    </main>
-  </div>
-
-  <div id="memoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="memoryTitle">
-    <section class="modal-card memory-modal">
-      <div class="modal-header">
-        <div>
-          <p class="eyebrow">YOUR PERSONAL CONTEXT</p>
-          <h2 id="memoryTitle">Personal memory</h2>
-        </div>
-        <button id="closeMemoryModal" class="icon-button" aria-label="Close memory panel">×</button>
-      </div>
-      <p class="modal-description">Useful details can help the assistant respond with better context in future chats. Review and remove anything you do not want saved.</p>
-      <form id="memoryForm" class="memory-form">
-        <label for="memoryInput">Add a memory yourself</label>
-        <textarea id="memoryInput" maxlength="240" rows="2" placeholder="Example: I prefer clear, practical explanations."></textarea>
-        <div class="memory-form-row">
-          <select id="memoryCategory" aria-label="Memory category">
-            <option value="preference">Preference</option>
-            <option value="background">Background</option>
-            <option value="goal">Goal</option>
-            <option value="project">Project</option>
-            <option value="other">Other</option>
-          </select>
-          <button class="primary-button" type="submit">Save memory</button>
-        </div>
-        <p id="memoryError" class="form-error" role="alert"></p>
-      </form>
-      <div class="memory-list-heading"><strong>Saved memories</strong><span id="memoryListCount">0 items</span></div>
-      <div id="memoryList" class="memory-list"></div>
-      <div class="memory-note"><span>ⓘ</span><p>Automatic memory is selective. It is designed to retain useful, non-sensitive details such as preferences, goals, and ongoing projects—not every personal message. The local database is not encrypted in this first version.</p></div>
-    </section>
-  </div>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <footer>Your conversations and memories stay in a database on your computer. Keep the app local; this project is not configured for public hosting.</footer>
+  </main>
 </body>
 </html>
