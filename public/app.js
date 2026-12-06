@@ -396,7 +396,6 @@ loginForm.addEventListener('submit', async (event) => {
 });
 
 async function enterApp() {
-  showApp();
   try {
     const me = await api('/api/me');
     $('#modelLabel').textContent = `Model: ${me.model || 'AI assistant'}`;
@@ -408,9 +407,13 @@ async function enterApp() {
     apiStatus.classList.toggle('configured', me.apiConfigured);
     memoryCount.textContent = String(me.memoryCount || 0);
     await refreshConversations();
+    showApp();
   } catch (error) {
     if (error.status === 401) showLogin();
-    else showToast(error.message);
+    else {
+      showLogin();
+      showToast(error.message);
+    }
   }
 }
 
